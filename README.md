@@ -317,7 +317,9 @@ mod compare them (SHA-512) and see a screen with what is missing, where it comes
 download if the player accepts. Downloads only over HTTPS from allowed hosts or from the server's built-in host
 (which serves only those files, only to connected players, with a token), checked before going into `mods/`, never
 run; removals go to a backup folder. Private repository credentials stay only in the player's `client.json`. It
-says when a restart is needed and can be cancelled.
+says when a restart is needed and can be cancelled. As in AutoModpack, a file that is not published on Modrinth or
+CurseForge (not downloaded from their servers, and its SHA-512 unknown to Modrinth) is shown in red with a warning,
+and the Update button waits 10 seconds before it can be accepted.
 
 ### Permissions and logs
 All nodes (`smputilities.staff.panel`, `smputilities.staff.ban`, `smputilities.staff.inventory.edit`,
@@ -402,9 +404,10 @@ Needs JDK 21 (and JDK 17 to run the 1.18.2 to 1.20.4 servers). Translations: Eng
 
 ## License
 
-SMPutilities is proprietary software: Copyright (c) 2026 arthou, all rights reserved ([LICENSE](LICENSE)). No
-permission is granted to use, copy, modify, redistribute or create derivative works without prior written
-authorization. Third-party components keep their own licenses, listed in
+SMPutilities is proprietary software: Copyright (c) 2026 arthou, all rights reserved ([LICENSE](LICENSE)). Anyone
+may use it unmodified on their client and on servers; CurseForge and Modrinth may distribute it, and modpacks may
+include it unmodified when distributed through them or with credit and a link. Modifying it, redistributing it
+otherwise or creating derivative works needs prior written authorization. Third-party components keep their own licenses, listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (HiddenNames and AntiXray, MIT; JLayer, LGPL). TrollBoss (GPL-3.0)
 was only used as a behavior reference: none of its code was copied, so the mod doesn't have to be GPL. Both files
 ship inside every jar.

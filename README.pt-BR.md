@@ -323,7 +323,9 @@ com o mod comparam (SHA-512) e veem uma tela com o que falta, de onde vem e o ta
 jogador aceitar. Downloads só por HTTPS de hosts permitidos ou pelo host embutido do servidor (que serve
 apenas esses arquivos, só a jogadores conectados, com token), verificados antes de entrar em `mods/`,
 nunca executados; remoções vão para uma pasta de backup. Credenciais de repositórios privados ficam só no
-`client.json` do jogador. Avisa quando é preciso reiniciar e permite cancelar.
+`client.json` do jogador. Avisa quando é preciso reiniciar e permite cancelar. Como no AutoModpack, um arquivo
+que não está publicado no Modrinth nem no CurseForge (não vem dos servidores deles e o SHA-512 é desconhecido pelo
+Modrinth) aparece em vermelho com um aviso, e o botão Atualizar espera 10 segundos antes de poder ser aceito.
 
 ### Permissões e registros
 Todos os nós (`smputilities.staff.panel`, `smputilities.staff.ban`, `smputilities.staff.inventory.edit`,
@@ -410,8 +412,9 @@ Requer JDK 21 (e JDK 17 para rodar servidores de 1.18.2 a 1.20.4). Traduções: 
 ## Licença
 
 SMPutilities é software proprietário: Copyright (c) 2026 arthou, todos os direitos reservados ([LICENSE](LICENSE)).
-Nenhuma permissão é concedida para usar, copiar, modificar, redistribuir ou criar trabalhos derivados sem
-autorização prévia e por escrito. Componentes de terceiros mantêm as suas licenças, listadas em
+Qualquer pessoa pode usá-lo sem modificações no cliente e em servidores; o CurseForge e o Modrinth podem
+distribuí-lo, e modpacks podem incluí-lo sem modificações quando distribuídos por eles ou com crédito e link.
+Modificar, redistribuir de outra forma ou criar trabalhos derivados exige autorização prévia e por escrito. Componentes de terceiros mantêm as suas licenças, listadas em
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (HiddenNames e AntiXray, MIT; JLayer, LGPL). O TrollBoss (GPL-3.0) serviu só
 de referência de comportamento: nenhum código dele foi copiado, para não obrigar o mod a ser GPL. Os dois arquivos
 vão dentro de cada jar.

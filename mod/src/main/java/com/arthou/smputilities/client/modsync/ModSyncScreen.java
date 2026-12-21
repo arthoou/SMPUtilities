@@ -21,8 +21,13 @@ import java.util.Set;
 
 /** Lists what the server wants changed in the mods folder and applies it on request. */
 public final class ModSyncScreen extends SuScreen {
+    /** How long the Update button waits when a file is not published on Modrinth or CurseForge. */
+    private static final long UNLISTED_WAIT_MILLIS = 10_000L;
     private final ModManifest manifest;
     private final SyncPlan plan;
+    private final Set<String> unlisted;
+    private final long unlockAt;
+    private int secondsShown = -1;
     private final Set<String> allowedHosts;
     private final long maxBytes;
     private ModDownloader downloader;
@@ -38,10 +43,12 @@ public final class ModSyncScreen extends SuScreen {
     private int panelHeight;
     private float scroll;
 
-    ModSyncScreen(ModManifest manifest, SyncPlan plan, Set<String> allowedHosts, long maxBytes) {
+    ModSyncScreen(ModManifest manifest, SyncPlan plan, Set<String> unlisted, Set<String> allowedHosts, long maxBytes) {
         super(Texts.translatable("modsync.smputilities.title"));
         this.manifest = manifest;
         this.plan = plan;
+        this.unlisted = unlisted;
+        this.unlockAt = unlisted.isEmpty() ? 0 : System.currentTimeMillis() + UNLISTED_WAIT_MILLIS;
         this.allowedHosts = allowedHosts;
         this.maxBytes = maxBytes;
     }
@@ -71,8 +78,16 @@ public final class ModSyncScreen extends SuScreen {
         }).kind(SuButton.Kind.SUBTLE).tooltip(Texts.translatable("modsync.smputilities.never_tip")));
         addWidget(new SuButton(left + 16 + buttonWidth, y, buttonWidth, 20, Texts.translatable("modsync.smputilities.later"),
             button -> onClose()));
-        addWidget(new SuButton(left + panelWidth - 8 - buttonWidth, y, buttonWidth, 20, Texts.translatable("modsync.smputilities.update"),
-            button -> start()).kind(SuButton.Kind.PRIMARY).enabled(!plan.upToDate()));
+        int wait = secondsLeft();
+        Component update = wait > 0 ? Texts.translatable("modsync.smputilities.update_wait", wait) : Texts.translatable("modsync.smputilities.update");
+        addWidget(new SuButton(left + panelWidth - 8 - buttonWidth, y, buttonWidth, 20, update,
+            button -> start()).kind(unlisted.isEmpty() ? SuButton.Kind.PRIMARY : SuButton.Kind.DANGER).enabled(!plan.upToDate() && wait == 0));
+    }
+
+    /** Seconds before files from outside Modrinth and CurseForge can be accepted. */
+    private int secondsLeft() {
+        long left = unlockAt - System.currentTimeMillis();
+        return left <= 0 ? 0 : (int) ((left + 999) / 1000);
     }
 
     private void start() {
@@ -110,6 +125,11 @@ public final class ModSyncScreen extends SuScreen {
         graphics.drawString(font, title, left + 10, top + 10, Theme.TEXT, false);
         graphics.drawString(font, Texts.translatable("modsync.smputilities.subtitle"), left + 10, top + 22, Theme.TEXT_DIM, false);
 
+        if (downloader == null && result == null && secondsLeft() != secondsShown) {
+            // The countdown lives on the Update button.
+            secondsShown = secondsLeft();
+            rebuild();
+        }
         int listTop = top + 44;
         int listBottom = top + panelHeight - 36;
         if (result != null) {
@@ -126,7 +146,8 @@ public final class ModSyncScreen extends SuScreen {
         }
         List<String> lines = new ArrayList<>();
         for (ModEntry entry : plan.download()) {
-            lines.add("+ " + entry.fileName() + "  (" + host(entry) + ", " + size(entry.size()) + ")");
+            String warning = unlisted.contains(entry.fileName()) ? "  ⚠ " + Texts.translatable("modsync.smputilities.unlisted").getString() : "";
+            lines.add("+ " + entry.fileName() + "  (" + host(entry) + ", " + size(entry.size()) + ")" + warning);
         }
         for (String name : plan.remove()) {
             lines.add("- " + name);
@@ -141,12 +162,15 @@ public final class ModSyncScreen extends SuScreen {
         graphics.enableScissor(left + 6, listTop, left + panelWidth - 6, listBottom);
         int y = listTop + 2 - Math.round(scroll);
         for (String line : lines) {
-            int color = line.startsWith("+") ? Theme.ACCENT : line.startsWith("-") ? Theme.WARN : Theme.DANGER;
+            int color = line.contains("⚠") ? Theme.DANGER : line.startsWith("+") ? Theme.ACCENT : line.startsWith("-") ? Theme.WARN : Theme.DANGER;
             graphics.drawString(font, Theme.clip(font, line, panelWidth - 24), left + 10, y, color, false);
             y += 11;
         }
         graphics.disableScissor();
-        graphics.drawString(font, Texts.translatable("modsync.smputilities.restart_note"), left + 10, listBottom + 1, Theme.TEXT_OFF, false);
+        Component note = unlisted.isEmpty() ? Texts.translatable("modsync.smputilities.restart_note")
+            : Texts.translatable("modsync.smputilities.unlisted_warning", unlisted.size());
+        graphics.drawString(font, Theme.clip(font, note.getString(), panelWidth - 20), left + 10, listBottom + 1,
+            unlisted.isEmpty() ? Theme.TEXT_OFF : Theme.DANGER, false);
     }
 
     private void renderResult(Gfx graphics, int y) {

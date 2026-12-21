@@ -2,6 +2,7 @@ package com.arthou.smputilities.client.modsync;
 
 import com.arthou.smputilities.client.ClientConfig;
 import com.arthou.smputilities.core.modsync.ModManifest;
+import com.arthou.smputilities.core.modsync.ModPlatforms;
 import com.arthou.smputilities.core.modsync.SyncPlan;
 import com.arthou.smputilities.core.modsync.SyncPlanner;
 import com.arthou.smputilities.core.util.SuLog;
@@ -22,6 +23,8 @@ import java.util.Set;
 public final class ClientModSync {
     private static volatile ModManifest manifest;
     private static volatile SyncPlan plan;
+    /** Offered files that are not published on Modrinth or CurseForge. */
+    private static volatile Set<String> unlisted = Set.of();
     private static volatile Set<String> allowedHosts = Set.of();
     private static volatile long maxBytes;
     private static volatile boolean promptPending;
@@ -48,6 +51,7 @@ public final class ClientModSync {
         Thread thread = new Thread(() -> {
             try {
                 SyncPlan result = SyncPlanner.plan(manifest, modsDir(), ClientConfig.get().modSync.managed, allowedHosts);
+                unlisted = ModPlatforms.unlisted(result.download());
                 plan = result;
                 if (!result.upToDate() && ClientConfig.get().modSync.prompt) {
                     promptPending = true;
@@ -73,7 +77,7 @@ public final class ClientModSync {
         Minecraft minecraft = Minecraft.getInstance();
         if (promptPending && minecraft.player != null && minecraft.screen == null && plan != null) {
             promptPending = false;
-            minecraft.setScreen(new ModSyncScreen(manifest, plan, allowedHosts, maxBytes));
+            minecraft.setScreen(new ModSyncScreen(manifest, plan, unlisted, allowedHosts, maxBytes));
         }
     }
 
@@ -83,13 +87,14 @@ public final class ClientModSync {
 
     public static void openScreen() {
         if (manifest != null && plan != null) {
-            Minecraft.getInstance().setScreen(new ModSyncScreen(manifest, plan, allowedHosts, maxBytes));
+            Minecraft.getInstance().setScreen(new ModSyncScreen(manifest, plan, unlisted, allowedHosts, maxBytes));
         }
     }
 
     public static void reset() {
         manifest = null;
         plan = null;
+        unlisted = Set.of();
         promptPending = false;
     }
 }

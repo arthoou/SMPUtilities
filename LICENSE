@@ -1,9 +1,27 @@
 SMPutilities — PROPRIETARY SOFTWARE
 Copyright (c) 2026 arthou. All rights reserved.
 
-No permission is granted to use, copy, modify, redistribute, republish,
-extract, reverse engineer, or create derivative works from SMPutilities
-without the prior written authorization of the copyright holder.
+Permissions granted
+-------------------
+1. Use. Anyone may download SMPutilities from its official pages and use it,
+   unmodified, on their own game client and on Minecraft servers, including
+   public and monetized servers.
+
+2. Distribution platforms. CurseForge and Modrinth may host, distribute and
+   serve the unmodified SMPutilities files published on its official pages
+   there, including through their apps, launchers and APIs.
+
+3. Modpacks. Modpacks may include SMPutilities, unmodified, when the modpack
+   is distributed through CurseForge or Modrinth (which download the file from
+   its official page), or when the modpack credits SMPutilities and links to
+   one of its official pages.
+
+Everything else is reserved
+---------------------------
+No other permission is granted. In particular, without the prior written
+authorization of the copyright holder, no one may modify SMPutilities,
+redistribute or republish it outside the cases above, extract or reuse its
+code, reverse engineer it, or create derivative works from it.
 
 Unauthorized use may result in legal consequences and any other remedies
 available to the copyright holder.

@@ -385,3 +385,6 @@ panel.smputilities.nameplate.breathe	Breathe	Pulsar
 panel.smputilities.nameplate.rainbow	Rainbow	Arco-íris
 panel.smputilities.nameplate.cycle	Cycle colors	Ciclo de cores
 panel.smputilities.nameplate.random	Scrambled	Embaralhado
+modsync.smputilities.unlisted	not on Modrinth or CurseForge	fora do Modrinth e do CurseForge
+modsync.smputilities.unlisted_warning	⚠ %s file(s) are not published on Modrinth or CurseForge: only accept them if you trust this server.	⚠ %s arquivo(s) não estão publicados no Modrinth nem no CurseForge: aceite só se confiar neste servidor.
+modsync.smputilities.update_wait	Update (%s)	Atualizar (%s)

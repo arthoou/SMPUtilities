@@ -1044,3 +1044,6 @@ panel.smputilities.punish.view.xray=X-ray
 panel.smputilities.col.ore=Ruda
 panel.smputilities.col.veins=Żyły
 panel.smputilities.col.where=Gdzie
+modsync.smputilities.unlisted=nie ma na Modrinth ani CurseForge
+modsync.smputilities.unlisted_warning=⚠ Plików nieopublikowanych na Modrinth ani CurseForge: %s. Akceptuj tylko, jeśli ufasz temu serwerowi.
+modsync.smputilities.update_wait=Aktualizuj (%s)

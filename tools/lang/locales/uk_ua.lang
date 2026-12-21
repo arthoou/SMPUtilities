@@ -1044,3 +1044,6 @@ panel.smputilities.punish.view.xray=X-ray
 panel.smputilities.col.ore=Руда
 panel.smputilities.col.veins=Жили
 panel.smputilities.col.where=Де
+modsync.smputilities.unlisted=немає на Modrinth і CurseForge
+modsync.smputilities.unlisted_warning=⚠ Файлів не опубліковано на Modrinth і CurseForge: %s. Приймайте, лише якщо довіряєте цьому серверу.
+modsync.smputilities.update_wait=Оновити (%s)

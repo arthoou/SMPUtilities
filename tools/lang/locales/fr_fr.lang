@@ -1044,3 +1044,6 @@ panel.smputilities.punish.view.xray=X-ray
 panel.smputilities.col.ore=Minerai
 panel.smputilities.col.veins=Filons
 panel.smputilities.col.where=Où
+modsync.smputilities.unlisted=absent de Modrinth et CurseForge
+modsync.smputilities.unlisted_warning=⚠ %s fichier(s) ne sont pas publiés sur Modrinth ni CurseForge : acceptez seulement si vous faites confiance à ce serveur.
+modsync.smputilities.update_wait=Mettre à jour (%s)
