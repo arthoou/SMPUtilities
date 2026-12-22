@@ -6,9 +6,6 @@ plugins {
     id 'dev.architectury.loom'
 }
 
-// The TTS helper jar is packed into the mod's resources.
-evaluationDependsOn(':tts-bridge')
-
 def mc = project.property('minecraft_version') as String
 def loader = project.property('loom.platform') as String
 def javaVersion = project.property('java_version') as int
@@ -138,6 +135,8 @@ dependencies {
     }
     // Optional integration, loaded only when Simple Voice Chat is installed.
     compileOnly "de.maxhenkel.voicechat:voicechat-api:${rootProject.voicechat_api_version}"
+    // MP3 decoder for the TTS; merged into the jar (see the jar task).
+    compileOnly files(rootProject.file('lib/jlayer-1.0.1.jar'))
 }
 
 // Game runs (runServer for the CI smoke test) use the Java the target was made for.
@@ -181,10 +180,6 @@ processResources {
     if (isNeoForge && project.findProperty('neoforge_legacy_toml') == 'true') {
         rename 'neoforge.mods.toml', 'mods.toml'
     }
-    // The TTS desktop helper ships inside the jar and is extracted on demand.
-    from(project(':tts-bridge').tasks.named('jar')) {
-        into 'smputilities/voice-bridge'
-    }
     // The license and third-party notices travel with the jar.
     from(rootProject.files('LICENSE', 'THIRD_PARTY_NOTICES.md')) {
         rename { it.replaceFirst(/^([A-Z_]+)/, '$1_smputilities') }
@@ -195,6 +190,11 @@ processResources {
 
 jar {
     archiveClassifier = 'dev'
+    // JLayer (LGPL, unmodified) decodes the TTS MP3 inside the game. Its classes are merged
+    // into the jar so no loader needs to know about them.
+    from({ zipTree(rootProject.file('lib/jlayer-1.0.1.jar')) }) {
+        exclude 'META-INF/**'
+    }
 }
 
 remapJar {

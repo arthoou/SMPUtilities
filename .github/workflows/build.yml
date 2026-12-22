@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   core:
-    name: core + tts-bridge (tests)
+    name: core (tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew -Psu.coreOnly=true :core:test :tts-bridge:jar
+      - run: ./gradlew -Psu.coreOnly=true :core:test
 
   plan:
     name: pick targets

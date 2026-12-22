@@ -15,9 +15,8 @@ their own rights and terms; SMPutilities' license does not replace them.
   the solid-block test, the preset blocks, the obfuscation of buried blocks
   and the update radius around broken and uncovered blocks. Its license is
   reproduced below.
-- **JLayer** 1.0.1 (JavaZOOM), LGPL 2.1. Bundled unmodified inside the TTS
-  desktop helper (`smputilities/voice-bridge/smputilities-voice-bridge.jar`)
-  to decode MP3 audio.
+- **JLayer** 1.0.1 (JavaZOOM), LGPL 2.1. Bundled unmodified inside the mod
+  jar (`javazoom.jl.*`, from `lib/jlayer-1.0.1.jar`) to decode the TTS MP3 audio.
 
 ## Behaviour references (no code copied)
 

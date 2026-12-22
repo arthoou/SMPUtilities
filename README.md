@@ -221,32 +221,16 @@ and always store the UUID. Don't use HiddenNames alongside: SMPutilities replace
 
 ### TTS and speech bubbles — `/su tts`
 DuTTS's menu (gender, variant, language). With a voice active, what the player types becomes speech: the server
-sends the text to their client, whose voice app (*SMPutilities Voice*, a separate jar embedded in the mod and
-started only when needed) speaks into a virtual microphone used by the voice chat or Discord. As in DuTTS, the
+sends the text to their client, which fetches the voice and speaks it through **Simple Voice Chat** as the player's own
+voice: everyone in range hears it, the player hears it on their voice chat speaker, and mods that listen to the
+microphone (such as NEXEL, for live transcription and translation) receive it too. No virtual microphone, driver or
+helper app is needed. Without Simple Voice Chat (or with its microphone muted) the voice plays on the default sound
+output. As in DuTTS, the
 message doesn't show in chat; `tts.showInChat` (off by default) shows it as well. Everyone nearby with the mod sees
 NEXEL/LeafTalk's speech bubble (same textures and geometry, one bubble per message stacked above the head, nearly
 transparent while sneaking) and, while the player types, the animated "..." bubble.
 
-The voice app has its own interface, in Portuguese or English depending on the system: **Overview** (animated
-voice meter, number of lines spoken, voices, player, a "Ready to play" checklist and a field to test the voice),
-**Microphone** (four steps: create the virtual microphone, send the voice to it, also listen, pick it in the voice
-chat) and **Activity** (log). On Linux it creates the `SMPutilities_TTS_Cable` cable and the **SMPutilities TTS
-Microphone** microphone (pick that one in the voice chat). Windows and macOS can't create a virtual microphone without
-a driver: on Windows install VB-Cable, choose "CABLE Input" as the voice output in the app and "CABLE Output" as the
-microphone in the voice chat; on macOS install VB-Cable (the default) or BlackHole 2ch (free, or
-`brew install blackhole-2ch`), choose the same device ("VB-Cable" or "BlackHole 2ch") both as the voice output in the
-app and as the microphone in the voice chat, and allow Minecraft to use the microphone in System Settings. "Hear it yourself" plays a copy on your headphones on every system. Without the
-app, only TTS is unavailable.
-
-Closing the game, or the app (Stop, the window's close button, Stop in the tray), leaves the sound system as it was:
-what is playing stops and, on Linux, the cable, the microphone and the "Hear it yourself" copy are removed and the
-desktop's default output and input are the ones it had before (after a crash, on the next start). If a voice chat is
-still using the TTS microphone, the app asks first, since that app would switch to your real microphone. The app stays
-open until the game closes, also between servers, and on Linux, once set up, it starts with the game (in the
-background) so the microphone exists before the voice chat opens it; `tts.autoStartBridge: false` in
-`config/smputilities/client.json` turns automatic starts off. On Windows and macOS the app never changes the system's
-devices and VB-Cable / BlackHole stay installed; if installing VB-Cable made it your default speakers, pick your
-speakers again in the system's sound settings.
+There is nothing to set up: the microphone and speaker used are the ones chosen in Simple Voice Chat.
 
 ### World
 * `/su portal limit <nether|end|aether|id> <n|unlimited>`, `/su portal count|list|remove|clear`. Nether portals are
@@ -381,7 +365,6 @@ mod/swaps.txt                 Mojang renames applied per version (ResourceLocati
 buildSrc/                     preprocessor: //#if MC>=1.21.5 && FABRIC ... //#else ... //#endif
 gradle/target.gradle          the build of one target (Architectury Loom, Mojang mappings)
 versions/<version>-<loader>/  exact Minecraft/loader/Fabric API versions (tools/gen_targets.py)
-tts-bridge/                   TTS helper app (embedded jar)
 tools/                        translations (tools/lang → genlang.py), CI (errors, smoke test), API probes
 ```
 

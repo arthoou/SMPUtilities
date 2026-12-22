@@ -226,32 +226,15 @@ importa o `hiddennames/data.json`).
 
 ### TTS e balões de fala — `/su tts`
 O menu do DuTTS (gênero, variação, idioma). Com uma voz ativa, o que o jogador digita vira fala: o servidor
-envia o texto ao cliente dele, cujo app de voz (*SMPutilities Voice*, um jar à parte, embutido no mod e
-iniciado só quando necessário) fala num microfone virtual que o voice chat/Discord usa. Como no DuTTS, a
+envia o texto ao cliente dele, que busca a voz e a fala pelo **Simple Voice Chat** como a voz do próprio jogador:
+todos por perto ouvem, o jogador se ouve no alto-falante do voice chat, e mods que escutam o microfone (como o
+NEXEL, para transcrição e tradução ao vivo) também recebem. Não precisa de microfone virtual, driver nem app
+auxiliar. Sem o Simple Voice Chat (ou com o microfone mutado) a voz toca na saída de som padrão. Como no DuTTS, a
 mensagem não aparece no chat; `tts.showInChat` (desligado por padrão) faz ela aparecer também. Todos por
 perto com o mod veem o balão de fala do NEXEL/LeafTalk (mesmas texturas e geometria, um balão por mensagem
 empilhado acima da cabeça, quase transparente agachado) e, enquanto ele digita, o balão animado "...".
 
-O app de voz tem interface própria, em português ou inglês conforme o sistema: **Visão geral** (medidor de
-voz animado, número de falas, vozes, reprodutor, checklist "Pronto para jogar" e um campo para testar a
-voz), **Microfone** (quatro passos: criar o microfone virtual, mandar a voz para ele, ouvir também,
-escolher no voice chat) e **Atividade** (registro). No Linux ele cria o cabo `SMPutilities_TTS_Cable` e o
-microfone **SMPutilities TTS Microphone** (escolha esse no voice chat). No Windows e no macOS não dá para criar um
-microfone virtual sem driver: no Windows instale o VB-Cable, escolha "CABLE Input" como saída da voz no app e
-"CABLE Output" como microfone no voice chat; no macOS instale o VB-Cable (o padrão) ou o BlackHole 2ch (grátis, ou
-`brew install blackhole-2ch`), escolha o mesmo dispositivo ("VB-Cable" ou "BlackHole 2ch") como saída da voz no app e
-como microfone no voice chat, e libere o microfone para o Minecraft nos Ajustes do Sistema. "Ouça também" toca uma cópia nos seus fones em todos os sistemas. Sem o app, só o TTS fica
-indisponível.
-
-Fechar o jogo, ou o app (Parar, o botão de fechar da janela, Parar na bandeja), deixa o som do sistema como estava: o
-que está tocando para e, no Linux, o cabo, o microfone e a cópia do "Ouça também" são removidos e a saída e a entrada
-padrão do sistema voltam a ser as de antes (depois de um travamento, na próxima abertura). Se um voice chat ainda estiver
-usando o microfone do TTS, o app pergunta antes, porque esse app passaria a usar o seu microfone de verdade. O app fica
-aberto até o jogo fechar, também entre servidores, e no Linux, depois de configurado, ele abre junto com o jogo (em
-segundo plano) para o microfone já existir quando o voice chat for abri-lo; `tts.autoStartBridge: false` em
-`config/smputilities/client.json` desliga as aberturas automáticas. No Windows e no macOS o app nunca muda os
-dispositivos do sistema, e o VB-Cable / BlackHole continuam instalados; se instalar o VB-Cable deixou ele como seus
-alto-falantes padrão, escolha seus alto-falantes de novo nas configurações de som do sistema.
+Não há nada para configurar: o microfone e o alto-falante usados são os escolhidos no Simple Voice Chat.
 
 ### Mundo
 * `/su portal limit <nether|end|aether|id> <n|unlimited>`, `/su portal count|list|remove|clear`. Portais do
@@ -388,7 +371,6 @@ mod/swaps.txt                 renomeações da Mojang aplicadas por versão (Res
 buildSrc/                     pré-processador: //#if MC>=1.21.5 && FABRIC ... //#else ... //#endif
 gradle/target.gradle          o build de um alvo (Architectury Loom, mapeamentos da Mojang)
 versions/<versão>-<loader>/   versões exatas de Minecraft/loader/Fabric API (tools/gen_targets.py)
-tts-bridge/                   aplicativo auxiliar de TTS (jar embutido)
 tools/                        traduções (tools/lang → genlang.py), CI (erros, smoke test), sondas de API
 ```
 

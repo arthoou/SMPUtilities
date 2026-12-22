@@ -39,6 +39,12 @@ public final class SvcPlugin implements VoicechatPlugin {
         registration.registerEvent(EntitySoundPacketEvent.class, SvcPlugin::onSound);
         registration.registerEvent(LocationalSoundPacketEvent.class, SvcPlugin::onSound);
         registration.registerEvent(StaticSoundPacketEvent.class, SvcPlugin::onSound);
+        // Client side (TTS into the microphone). Never fatal: older voice chat versions lack these events.
+        try {
+            SvcClientEvents.register(registration);
+        } catch (Throwable ignored) {
+            // no client integration; TTS stays local
+        }
     }
 
     private static void onMicrophone(MicrophonePacketEvent event) {

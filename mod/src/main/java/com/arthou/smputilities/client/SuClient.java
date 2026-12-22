@@ -6,7 +6,6 @@ import com.arthou.smputilities.client.bubble.TypingWatcher;
 import com.arthou.smputilities.client.gui.Theme;
 import com.arthou.smputilities.client.modsync.ClientModSync;
 import com.arthou.smputilities.client.staff.PanelReturn;
-import com.arthou.smputilities.client.tts.BridgeLauncher;
 import com.arthou.smputilities.core.chat.StyledText;
 import com.arthou.smputilities.core.nick.NameAnimation;
 import com.arthou.smputilities.mc.Mc;
@@ -42,9 +41,6 @@ public final class SuClient {
             if (minecraft.player != null && minecraft.getConnection() != null) {
                 ClientCompat.sendCommand("su staff");
             }
-        }
-        if (ticks == 0 && !ClientSmoke.ON) {
-            BridgeLauncher.startWithGame();
         }
         ClientSmoke.tick(minecraft);
         BubbleManager.tick();

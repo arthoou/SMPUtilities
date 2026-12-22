@@ -10,7 +10,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.arthou.smputilities.fabric.FabricMod"],
-    "client": ["com.arthou.smputilities.fabric.FabricClientMod"]
+    "client": ["com.arthou.smputilities.fabric.FabricClientMod"],
+    "voicechat": ["com.arthou.smputilities.voice.SvcPlugin"]
   },
   "mixins": ["smputilities.mixins.json", "smputilities.fabric.mixins.json"],
   "depends": {

@@ -15,7 +15,6 @@ public final class ClientConfig {
     public Bubbles bubbles = new Bubbles();
     public Nametags nametags = new Nametags();
     public ModSync modSync = new ModSync();
-    public Tts tts = new Tts();
 
     public static final class Bubbles {
         public boolean enabled = true;
@@ -39,11 +38,6 @@ public final class ClientConfig {
         public Map<String, String> credentials = new LinkedHashMap<>();
         /** Files installed by mod sync (the only ones it may remove later). */
         public List<String> managed = new ArrayList<>();
-    }
-
-    public static final class Tts {
-        /** Start the voice bridge automatically when a TTS line has to be spoken. */
-        public boolean autoStartBridge = true;
     }
 
     private static ClientConfig instance;

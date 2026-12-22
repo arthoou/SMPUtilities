@@ -1,4 +1,4 @@
-package com.arthou.smputilities.ttsbridge;
+package com.arthou.smputilities.client.tts;
 
 import java.io.IOException;
 import java.net.URI;
@@ -8,8 +8,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Client for the ttstool.com backend, which is what the DUSMP voice names refer
@@ -20,9 +18,8 @@ import java.util.Map;
  *   POST /ttstool/createParts   [{voiceId, ssml}]  -> ["id"]
  *   GET  /ttstool/getParts?q=id                    -> audio/mpeg
  */
-final class RemoteTts {
+final class CloudTts {
     private static final String HOST = "https://support.readaloud.app";
-    private static final URI VOICES_URI = URI.create(HOST + "/read-aloud/list-voices/premium");
     private static final URI CREATE_URI = URI.create(HOST + "/ttstool/createParts");
     private static final String DEFAULT_LANG = "en-US";
 
@@ -31,53 +28,7 @@ final class RemoteTts {
         .followRedirects(HttpClient.Redirect.NORMAL)
         .build();
 
-    /** voiceName -> language code, filled lazily from the service. */
-    private static volatile Map<String, String> voiceLanguages;
-
-    private RemoteTts() {
-    }
-
-    static boolean reachable() {
-        try {
-            return !languages().isEmpty();
-        } catch (IOException exception) {
-            return false;
-        }
-    }
-
-    static int voiceCount() {
-        try {
-            return languages().size();
-        } catch (IOException exception) {
-            return 0;
-        }
-    }
-
-    private static Map<String, String> languages() throws IOException {
-        Map<String, String> cached = voiceLanguages;
-        if (cached != null) {
-            return cached;
-        }
-
-        synchronized (RemoteTts.class) {
-            if (voiceLanguages != null) {
-                return voiceLanguages;
-            }
-            Map<String, String> parsed = new HashMap<>();
-            String body = get(VOICES_URI);
-            // Entries look like {"voiceName":"...","lang":"en-US","gender":"female"}
-            int at = 0;
-            while ((at = body.indexOf("\"voiceName\"", at)) >= 0) {
-                String name = Json.string(body.substring(at, Math.min(body.length(), at + 400)), "voiceName");
-                String lang = Json.string(body.substring(at, Math.min(body.length(), at + 400)), "lang");
-                if (!name.isBlank()) {
-                    parsed.put(name, lang.isBlank() ? DEFAULT_LANG : lang);
-                }
-                at += 11;
-            }
-            voiceLanguages = parsed;
-            return parsed;
-        }
+    private CloudTts() {
     }
 
     private static final String DEFAULT_VOICE = "Amazon US English (Ivy)";
@@ -117,7 +68,7 @@ final class RemoteTts {
     }
 
     /** Returns the MP3 for this text. */
-    static byte[] synthesize(String text, String voiceName, String pitch) throws IOException {
+    static byte[] synthesizeMp3(String text, String voiceName, String pitch) throws IOException {
         String voice = (voiceName == null || voiceName.isBlank()) ? DEFAULT_VOICE : voiceName.trim();
         String lang = languageOf(voice);
 
@@ -126,8 +77,8 @@ final class RemoteTts {
             + xmlEscape(text)
             + "</prosody></speak>";
 
-        String payload = "[{\"voiceId\":\"" + Json.escape(voice) + "\","
-            + "\"ssml\":\"" + Json.escape(ssml) + "\"}]";
+        String payload = "[{\"voiceId\":\"" + escapeJson(voice) + "\","
+            + "\"ssml\":\"" + escapeJson(ssml) + "\"}]";
 
         String ids = post(CREATE_URI, payload);
         String query = idsToQuery(ids);
@@ -186,25 +137,11 @@ final class RemoteTts {
         };
     }
 
-    private static String get(URI uri) throws IOException {
-        HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(15)).GET().build();
-        try {
-            HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IOException("HTTP " + response.statusCode() + " from " + uri);
-            }
-            return response.body();
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new IOException("interrupted", exception);
-        }
-    }
-
     private static String post(URI uri, String body) throws IOException {
         HttpRequest request = HttpRequest.newBuilder(uri)
             .timeout(Duration.ofSeconds(20))
             .header("Content-Type", "application/json")
-            .header("User-Agent", "SMPutilities-Voice-Bridge/1.0")
+            .header("User-Agent", "SMPutilities-TTS/1.0")
             .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
             .build();
         try {
@@ -218,6 +155,33 @@ final class RemoteTts {
             Thread.currentThread().interrupt();
             throw new IOException("interrupted", exception);
         }
+    }
+
+    /** Cloud voice to 48 kHz mono s16le PCM: what a voice chat microphone takes. */
+    static byte[] synthesize(String text, String voiceName, String pitch) throws IOException {
+        return Pcm.fromMp3(synthesizeMp3(text, voiceName, pitch));
+    }
+
+    static String escapeJson(String raw) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            switch (c) {
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        out.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        out.append(c);
+                    }
+                }
+            }
+        }
+        return out.toString();
     }
 
     private static String xmlEscape(String raw) {

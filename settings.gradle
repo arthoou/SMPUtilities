@@ -27,8 +27,6 @@ rootProject.name = 'SMPutilities'
 
 // Loader-independent logic, compiled into every target jar.
 include 'core'
-// Optional desktop helper for TTS, embedded as a resource in every jar.
-include 'tts-bridge'
 
 // Targets: one Minecraft version + one loader each, described by
 // versions/<target>/gradle.properties and built by gradle/target.gradle.
